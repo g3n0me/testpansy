@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PANSY | Welcome Home</title>
+    
+    <!-- Google Fonts for premium serif headings and clean sans-serif body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    
+    <!-- Three.js Library CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* --- BRAND DESIGN SYSTEM & VIBE --- */
+        :root {
+            /* Light Mode Palette */
+            --bg-cream: #FDFBF7;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --accent-violet: #B39DDB;
+            --accent-violet-dark: #9575CD;
+            --accent-sage: #81C784;
+            --text-dark: #1A237E;
+            --text-muted: #5C6BC0;
+            --border-color: rgba(26, 35, 126, 0.1);
+            --navbar-bg: rgba(253, 251, 247, 0.85);
+            
+            --font-serif: 'Playfair Display', Georgia, serif;
+            --font-sans: 'DM Sans', sans-serif;
+            --transition-fluid: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-theme: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+        }
+
+        [data-theme="dark"] {
+            /* Dark Mode Palette */
+            --bg-cream: #0E0F19;
+            --card-bg: rgba(26, 29, 49, 0.5);
+            --accent-violet: #9575CD;
+            --accent-violet-dark: #B39DDB;
+            --accent-sage: #A5D6A7;
+            --text-dark: #E8EAF6;
+            --text-muted: #9FA8DA;
+            --border-color: rgba(232, 234, 246, 0.1);
+            --navbar-bg: rgba(14, 15, 25, 0.85);
+        }
+
+        /* --- GLOBAL RESETS & FREEDOM SPACE --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            transition: var(--transition-theme);
+        }
+
+        /* Hide standard cursor on desktop devices for fluid custom cursor mapping */
+        @media (min-width: 1025px) {
+            * { cursor: none; }
+            .custom-cursor {
+                width: 14px;
+                height: 14px;
+                background-color: var(--text-dark);
+                border-radius: 50%;
+                position: fixed;
+                pointer-events: none;
+                z-index: 9999;
+                transform: translate(-50%, -50%);
+                transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1), height 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.4s, border-radius 0.4s;
+            }
+            .custom-cursor.hovered {
+                width: 44px;
+                height: 44px;
+                background-color: transparent;
+                border: 1px solid var(--accent-violet-dark);
+                border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+                animation: petalRotate 6s infinite linear;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .custom-cursor { display: none; }
+        }
+
+        /* --- INTERACTIVE FLOATING BLURS --- */
+        .ambient-glow {
+            position: fixed;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, rgba(179, 157, 219, 0.08) 0%, transparent 70%);
+            top: -10vw;
+            left: -10vw;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatGlow 20s infinite alternate ease-in-out;
+        }
+
+        .ambient-glow-2 {
+            position: fixed;
+            width: 35vw;
+            height: 35vw;
+            background: radial-gradient(circle, rgba(129, 199, 132, 0.06) 0%, transparent 70%);
+            bottom: -5vw;
+            right: -5vw;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatGlow 25s infinite alternate-reverse ease-in-out;
+        }
+
+        /* --- MODERN MINIMAL NAVIGATION --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 25px 5%;
+            z-index: 1000;
+            background-color: var(--navbar-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition-theme);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .logo-text {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            font-weight: 500;
+            letter-spacing: 4px;
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: var(--transition-theme);
+        }
+
+        .nav-right-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        nav {
+            display: flex;
+            gap: 35px;
+        }
+
+        nav a {
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            text-decoration: none;
+            color: var(--text-dark);
+            position: relative;
+            opacity: 0.8;
+            transition: var(--transition-fluid), var(--transition-theme);
+        }
+
+        nav a:hover, nav a.active {
+            opacity: 1;
+            transform: translateY(-1px);
+        }
+
+        /* Utilities Toggle Engine Buttons */
+        .theme-toggle-btn {
+            background: none;
+            border: none;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            transition: var(--transition-theme);
+        }
+
+        .theme-toggle-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.5;
+        }
+
+        .sun-icon { display: none; }
+        [data-theme="dark"] .sun-icon { display: block; }
+        [data-theme="dark"] .moon-icon { display: none; }
+
+        .cart-btn {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-dark);
+            position: relative;
+            padding: 5px;
+            transition: var(--transition-theme);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: var(--accent-violet);
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fluid);
+        }
+
+        .mobile-menu-trigger {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-dark);
+        }
+
+        /* --- HERO SPACE --- */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 120px 8% 60px 8%;
+            z-index: 2;
+        }
+
+        .hero-canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        #hero-3d-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .hero-content {
+            max-width: 650px;
+            position: relative;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .hero-content * {
+            pointer-events: auto;
+        }
+
+        .hero-content h1 {
+            font-family: var(--font-serif);
+            font-size: clamp(2.8rem, 5vw, 4.8rem);
+            font-weight: 400;
+            line-height: 1.1;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            opacity: 0;
+            transform: translateY(40px);
+            animation: fadeUp 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transition: var(--transition-theme);
+        }
+
+        .italic-text {
+            font-style: italic;
+            font-family: var(--font-serif);
+            font-weight: 400;
+            color: var(--text-muted);
+            transition: var(--transition-theme);
+        }
+
+        .hero-content p {
+            font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+            line-height: 1.8;
+            color: var(--text-muted);
+            margin-bottom: 45px;
+            max-width: 520px;
+            opacity: 0;
+            transform: translateY(40px);
+            animation: fadeUp 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+            transition: var(--transition-theme);
+        }
+
+        .cta-box {
+            opacity: 0;
+            transform: translateY(40px);
+            animation: fadeUp 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-family: var(--font-sans);
+            font-weight: 500;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            text-decoration: none;
+            transition: var(--transition-fluid);
+        }
+
+        .primary-cta {
+            background-color: var(--text-dark);
+            color: var(--bg-cream);
+        }
+
+        .primary-cta:hover {
+            background-color: var(--accent-violet-dark);
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(149, 117, 205, 0.2);
+        }
+
+        .secondary-cta {
+            background-color: transparent;
+            border: 1px solid var(--text-dark);
+            color: var(--text-dark);
+        }
+
+        .secondary-cta:hover {
+            background-color: var(--text-dark);
+            color: var(--bg-cream);
+            transform: translateY(-4px);
+        }
+
+        /* --- CONTINUOUS TWOWAY INTERSECTION SCROLL ANIMATIONS --- */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(60px);
+            transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-on-scroll.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- THE ETHOS SPACE --- */
+        .affirmation-section {
+            padding: 140px 8%;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .affirmation-card {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(5px);
+            padding: 80px 40px;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            border-radius: 20px;
+            transition: var(--transition-fluid), var(--transition-theme);
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 400;
+            margin-bottom: 35px;
+            letter-spacing: 1px;
+            transition: var(--transition-theme);
+        }
+
+        .body-text {
+            font-size: clamp(1.15rem, 2vw, 1.45rem);
+            line-height: 1.8;
+            color: var(--text-dark);
+            max-width: 800px;
+            margin: 0 auto 40px auto;
+            transition: var(--transition-fluid), var(--transition-theme);
+        }
+
+        .hidden-reveal-text {
+            font-weight: 500;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            transition: var(--transition-fluid), var(--transition-theme);
+        }
+
+        /* --- EXPANDED MANIFESTO SECTION --- */
+        .manifesto-section {
+            padding: 120px 8%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .manifesto-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 50px;
+        }
+
+        .manifesto-column h3 {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            font-weight: 400;
+            margin-bottom: 20px;
+            color: var(--accent-violet-dark);
+            transition: var(--transition-theme);
+        }
+
+        .manifesto-column p {
+            font-size: 1.05rem;
+            line-height: 1.75;
+            color: var(--text-muted);
+            transition: var(--transition-theme);
+        }
+
+        /* --- PRODUCT GRID ARCHITECTURE --- */
+        .product-preview-section {
+            padding: 120px 8%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .center-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2.2rem, 4vw, 3.5rem);
+            font-weight: 400;
+            text-align: center;
+            margin-bottom: 80px;
+            transition: var(--transition-theme);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 60px 40px;
+            max-width: 1400px;
+            margin: 0 auto 80px auto;
+        }
+
+        .product-card {
+            background: transparent;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition-fluid);
+        }
+
+        .product-img-wrapper {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            overflow: hidden;
+            position: relative;
+            background-color: var(--card-bg);
+            margin-bottom: 25px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition-theme);
+        }
+
+        .product-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .product-card:hover .product-img-wrapper img {
+            transform: scale(1.05);
+        }
+
+        .product-badge {
+            position: absolute;
+            bottom: 25px;
+            left: 25px;
+            background: var(--bg-cream);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            font-weight: 500;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+            transition: var(--transition-theme);
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 0 5px;
+        }
+
+        .product-card h3 {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            font-weight: 400;
+            margin-bottom: 8px;
+            transition: var(--transition-theme);
+        }
+
+        .price {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            transition: var(--transition-theme);
+        }
+
+        .add-to-cart-trigger {
+            background: none;
+            border: none;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            border-bottom: 1px solid var(--text-dark);
+            padding-bottom: 4px;
+            margin-top: 15px;
+            align-self: flex-start;
+            margin-left: 5px;
+            transition: var(--transition-fluid), var(--transition-theme);
+        }
+
+        .product-card:hover .add-to-cart-trigger {
+            color: var(--accent-violet-dark);
+            border-color: var(--accent-violet-dark);
+            transform: translateX(5px);
+        }
+
+        /* --- THE EMOTIONAL ANCHOR SPACE --- */
+        .impact-section {
+            padding: 160px 8%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .impact-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 80px;
+        }
+
+        .impact-content {
+            flex: 1.2;
+        }
+
+        .impact-content h2 {
+            font-family: var(--font-serif);
+            font-size: clamp(2.5rem, 4vw, 4rem);
+            font-weight: 400;
+            margin-bottom: 35px;
+            line-height: 1.15;
+            transition: var(--transition-theme);
+        }
+
+        .impact-content p {
+            font-size: 1.25rem;
+            line-height: 1.8;
+            color: var(--text-muted);
+            margin-bottom: 45px;
+            transition: var(--transition-theme);
+        }
+
+        .text-link {
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            border-bottom: 2px solid var(--accent-sage);
+            padding-bottom: 6px;
+            transition: var(--transition-fluid), var(--transition-theme);
+        }
+
+        .text-link:hover {
+            color: var(--accent-sage);
+            padding-left: 8px;
+        }
+
+        .impact-visual {
+            flex: 0.8;
+            display: flex;
+            justify-content: center;
+        }
+
+        .abstract-bloom {
+            width: min(300px, 60vw);
+            height: min(300px, 60vw);
+            background: linear-gradient(45deg, var(--accent-violet) 0%, rgba(129, 199, 132, 0.4) 100%);
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            animation: morphing 10s infinite alternate ease-in-out;
+            filter: blur(2px);
+            opacity: 0.8;
+        }
+
+        /* --- LUXURY FOOTER --- */
+        footer {
+            padding: 80px 8% 40px 8%;
+            text-align: center;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            position: relative;
+            z-index: 2;
+            border-top: 1px solid var(--border-color);
+            transition: var(--transition-theme);
+        }
+
+        /* --- KEYFRAMES & ANIMATION ENGINES --- */
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes morphing {
+            0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: rotate(0deg); }
+            100% { border-radius: 40% 60% 70% 30% / 40% 70% 30% 60%; transform: rotate(45deg); }
+        }
+
+        @keyframes floatGlow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(4vw, 3vw) scale(1.05); }
+        }
+
+        @keyframes petalRotate {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* --- UNIVERSAL COMPREHENSIVE RESPONSIVE COLLAPSE ARCHITECTURE --- */
+        @media (max-width: 1024px) {
+            header { padding: 20px 6%; }
+            nav {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 80%;
+                max-width: 400px;
+                height: 100vh;
+                background-color: var(--bg-cream);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 40px;
+                box-shadow: -10px 0 30px rgba(0,0,0,0.05);
+                transition: right 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            nav.mobile-active { right: 0; }
+            .mobile-menu-trigger {
+                display: block;
+                z-index: 1001;
+            }
+            .product-grid { grid-template-columns: 1fr; gap: 50px; max-width: 600px; }
+            .manifesto-grid { grid-template-columns: 1fr; gap: 40px; }
+            .hero-section { flex-direction: column; text-align: center; justify-content: center; padding-top: 140px; }
+            .hero-content { display: flex; flex-direction: column; align-items: center; }
+            .hero-content p { max-width: 100%; }
+            .hero-canvas-container { height: 50vh; top: auto; bottom: 0; position: relative; width: 100%; }
+            .impact-container { flex-direction: column; text-align: center; gap: 50px; }
+        }
+        
+        @media (max-width: 480px) {
+            .hero-section { padding-left: 5%; padding-right: 5%; }
+            .affirmation-card { padding: 50px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Floating Glimmer Elements -->
+    <div class="ambient-glow"></div>
+    <div class="ambient-glow-2"></div>
+
+    <!-- Fluid Custom Dynamic Cursor Canvas Target Instance -->
+    <div class="custom-cursor"></div>
+
+    <!-- Minimal Header Engine Global Container -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo-text">PANSY</a>
+            
+            <nav id="main-navigation">
+                <a href="#" class="nav-link active">Home</a>
+                <a href="#" class="nav-link">Shop</a>
+                <a href="#" class="nav-link">Our Roots</a>
+            </nav>
+
+            <div class="nav-right-wrapper">
+                <!-- Color Architecture Theme Mode Engine Switch Trigger Toggle -->
+                <button class="theme-toggle-btn" id="theme-switcher-node" aria-label="Toggle theme mode context">
+                    <svg class="moon-icon" viewBox="0 0 24 24"><path d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+                    <svg class="sun-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m0 13.5V21M4.22 4.22l1.59 1.59m12.38 12.38l1.59 1.59M3 12h2.25m13.5 0H21M5.81 18.19l-1.59 1.59m12.38-12.38l-1.59-1.59M12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z"/></svg>
+                </button>
+
+                <!-- Responsive Cart Structure Layout Node -->
+                <a href="#" class="cart-btn">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1,0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0,1-1.12-1.243l1.264-12A1.125 1.125 0 0,1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1,1-.75 0 .375.375 0 0,1 .75 0Zm7.5 0a.375.375 0 1,1-.75 0 .375.375 0 0,1 .75 0Z" />
+                    </svg>
+                    <span class="cart-count">0</span>
+                </a>
+
+                <!-- Mobile Navigation Hamburger Anchor Toggle -->
+                <button class="mobile-menu-trigger" id="mobile-menu-btn" aria-label="Toggle navigation structural menu display context">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- SECTION 1: IMPRESSIVE THREEJS SCENE BACKGROUND HERO FRAME LAYER -->
+        <section class="hero-section">
+            <div class="hero-canvas-container">
+                <canvas id="hero-3d-canvas"></canvas>
+            </div>
+            
+            <div class="hero-content">
+                <h1>Welcome to the Family.<br><span class="italic-text">You're Safe Here.</span></h1>
+                <p>Premium, high-comfort lifestyle essentials designed as a soft embrace for exactly who you are. Rooted in history, crafted for complete belonging.</p>
+                <div class="cta-box">
+                    <a href="#shop-section" class="cta-btn primary-cta">Step Inside</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: TRANSITIONAL HOVER AFFIRMATION CARDS BRIDGE CONTAINER LAYER -->
+        <section class="affirmation-section" id="kinetic-universe">
+    <div class="section-container">
+        <div class="affirmation-card kinetic-card" id="magnet-card">
+            
+            <!-- High-Velocity Interactive Matrix Grid -->
+            <div class="kinetic-swarm-container" id="swarm-stage">
+                <!-- Data vectors dictate explosion angles (--ex, --ey) and magnet pull offset multipliers -->
+                <div class="swarm-tile" style="top: 15%; left: 12%; --ex: -180; --ey: -150; --mult: 1.5;">
+                    <img src="https://images.unsplash.com/photo-1582966772680-860e372bb558?auto=format&fit=crop&q=80&w=400" alt="Product">
+                </div>
+                <div class="swarm-tile" style="top: 10%; left: 78%; --ex: 190; --ey: -130; --mult: 1.2;">
+                    <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=400" alt="Product">
+                </div>
+                <div class="swarm-tile" style="top: 45%; left: 5%; --ex: -250; --ey: 20; --mult: 1.8;">
+                    <img src="https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&q=80&w=400" alt="Product">
+                </div>
+                <div class="swarm-tile" style="top: 50%; left: 82%; --ex: 240; --ey: -10; --mult: 1.4;">
+                    <img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&q=80&w=400" alt="Product">
+                </div>
+                <div class="swarm-tile" style="top: 78%; left: 20%; --ex: -120; --ey: 220; --mult: 1.6;">
+                    <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=400" alt="Product">
+                </div>
+                <div class="swarm-tile" style="top: 75%; left: 68%; --ex: 140; --ey: 190; --mult: 1.3;">
+                    <img src="https://images.unsplash.com/photo-1582966772680-860e372bb558?auto=format&fit=crop&q=80&w=400" alt="Product">
+                </div>
+            </div>
+
+            <!-- Foreground Content Overlay -->
+            <div class="card-content-wrapper spatial-text">
+                <h2 class="section-title glitch-text" data-text="The Pansy Ethos">The Pansy Ethos</h2>
+                <p class="body-text" id="ethos-text">In the 1930s, the "Pansy Craze" was an era of underground queer joy and unapologetic self-expression. Today, we reclaim it as a badge of soft, beautiful resilience.</p>
+                <div class="hidden-reveal-text flash-tag">Interference Detected // Trap the items</div>
+            </div>
+            
+        </div>
+    </div>
+</section>
+<style>
+    /* Activate 3D Context Space */
+#kinetic-universe {
+    perspective: 1200px;
+    padding: 140px 8%;
+    overflow: hidden;
+}
+
+.kinetic-card {
+    position: relative;
+    overflow: hidden;
+    background: rgba(26, 29, 49, 0.03);
+    border: 2px dashed var(--accent-violet);
+    border-radius: 32px;
+    padding: 120px 40px;
+    transform-style: preserve-3d;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.kinetic-card:hover {
+    background-color: rgba(149, 117, 205, 0.05);
+    border-color: var(--accent-sage);
+}
+
+.spatial-text {
+    position: relative;
+    z-index: 50;
+    pointer-events: none;
+    mix-blend-mode: difference; /* Forces text to invert over imagery for wild contrast */
+}
+.spatial-text * { pointer-events: auto; }
+
+/* The Kinetic Swarm Grid Layer */
+.kinetic-swarm-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* Hyper-reactive Image Nodes */
+.swarm-tile {
+    position: absolute;
+    width: 140px;
+    aspect-ratio: 1 / 1; /* Square punchy blocks */
+    border-radius: 16px;
+    overflow: hidden;
+    opacity: 0.4;
+    filter: saturate(0.5);
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    /* Spring-loaded transition timing mimics physical objects snapping */
+    transition: transform 0.2s cubic-bezier(0.25, 1.5, 0.5, 1.2), 
+                opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+                filter 0.3s;
+    box-shadow: 0 0 0px rgba(179, 157, 219, 0);
+}
+
+.swarm-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.05);
+    transition: transform 0.3s;
+}
+
+/* Aggressive focus activation states when interacting with the main card space */
+.kinetic-card:hover .swarm-tile {
+    opacity: 0.9;
+    filter: saturate(1.3);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 0 20px var(--accent-violet);
+}
+
+.swarm-tile:hover {
+    z-index: 100 !important;
+    outline: 3px solid var(--accent-sage);
+}
+.swarm-tile:hover img {
+    transform: scale(1.2) rotate(-3deg);
+}
+
+/* Urgent flashing indicator */
+.flash-tag {
+    animation: textPulse 1s infinite alternate ease-in-out;
+    font-weight: 700;
+}
+
+@keyframes textPulse {
+    0% { opacity: 0.3; transform: scale(0.98); }
+    100% { opacity: 1; transform: scale(1); color: var(--accent-violet-dark); }
+}
+</style>
+<script>
+    /* --- 5. HIGH-FREQUENCY SCROLL-SHATTER & HYPER-MAGNETIC SWARM ENGINE --- */
+const magnetCard = document.getElementById('magnet-card');
+const swarmTiles = document.querySelectorAll('.swarm-tile');
+const universeSection = document.getElementById('kinetic-universe');
+
+let mouseInsideCard = false;
+let pointerX = 0, pointerY = 0;
+
+// Part A: Magnetic Cursor Tracking (60FPS Snap Interaction)
+magnetCard.addEventListener('mousemove', (e) => {
+    mouseInsideCard = true;
+    const rect = magnetCard.getBoundingClientRect();
+    
+    // Locate cursor center point inside the card container limits
+    pointerX = e.clientX - rect.left;
+    pointerY = e.clientY - rect.top;
+
+    swarmTiles.forEach(tile => {
+        const multiplier = parseFloat(tile.style.getPropertyValue('--mult')) || 1.0;
+        
+        // Calculate offset delta vector between mouse position and tile coordinate origins
+        const tileCenterX = tile.offsetLeft + (tile.offsetWidth / 2);
+        const tileCenterY = tile.offsetTop + (tile.offsetHeight / 2);
+        
+        const deltaX = (pointerX - tileCenterX) * 0.25 * multiplier;
+        const deltaY = (pointerY - tileCenterY) * 0.25 * multiplier;
+        const rotationalSpin = deltaX * 0.15; // Adds a sharp twisting spin based on velocity
+
+        // Snaps elements towards the cursor, adding pseudo-3D parallax tilting
+        tile.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 50px) rotate(${rotationalSpin}deg) scale(1.05)`;
+    });
+});
+
+// Clean reset loop whenever the pointer leaves the card bounds
+magnetCard.addEventListener('mouseleave', () => {
+    mouseInsideCard = false;
+    swarmTiles.forEach(tile => {
+        tile.style.transform = 'translate3d(0px, 0px, 0px) rotate(0deg) scale(1)';
+    });
+});
+
+// Part B: Infinite Bidirectional Scroll Explosion Loop (Triggers up-scrolling or down-scrolling)
+window.addEventListener('scroll', () => {
+    // If user is inside the magnet tracker loop, suspend scroll calculations to maintain focus
+    if (mouseInsideCard) return;
+
+    const bounds = universeSection.getBoundingClientRect();
+    const viewHeight = window.innerHeight;
+
+    if (bounds.top < viewHeight && bounds.bottom > 0) {
+        // Linear mapping tracking how deep the element layout sits across view constraints
+        const span = bounds.height + viewHeight;
+        const alphaProgress = (viewHeight - bounds.top) / span;
+        
+        // Intensity curve peaks violently at 0 when exactly dead-center, exploding outward at extremes
+        const displacementIntensity = Math.pow(Math.abs(alphaProgress - 0.5) * 2, 2);
+
+        swarmTiles.forEach(tile => {
+            const explodeX = parseFloat(tile.style.getPropertyValue('--ex')) || -100;
+            const explodeY = parseFloat(tile.style.getPropertyValue('--ey')) || 100;
+
+            // Compute final velocity vectors mapping coordinates outward in midair
+            const computedX = explodeX * displacementIntensity;
+            const computedY = explodeY * displacementIntensity;
+            const computedSpin = (explodeX * 0.4) * displacementIntensity;
+            const computedAlpha = Math.max(0.05, 0.9 - (displacementIntensity * 1.5));
+            const computedBlur = displacementIntensity * 6;
+
+            tile.style.transform = `translate3d(${computedX}px, ${computedY}px, 0) rotate(${computedSpin}deg)`;
+            tile.style.opacity = computedAlpha;
+            tile.style.filter = `blur(${computedBlur}px) saturate(${1 + displacementIntensity})`;
+        });
+    }
+});
+</script>
+        <!-- EXPANDED MANIFESTO SECTION -->
+        <section class="manifesto-section reveal-on-scroll">
+            <div class="manifesto-grid">
+                <div class="manifesto-column">
+                    <h3>Uncompromising Softness</h3>
+                    <p>We source ultra-premium combed cotton, organic bamboo fibers, and cloud-knit blends. Every thread is selected to create physical comfort that mirrors emotional validation.</p>
+                </div>
+                <div class="manifesto-column">
+                    <h3>Subtle Code Identity</h3>
+                    <p>Not everyone can scream their truth aloud. Our pieces feature historic botanical narratives and discreet hidden affirmations stitched inside, acting as private anchors for you alone.</p>
+                </div>
+                <div class="manifesto-column">
+                    <h3>Radical Sanctuary</h3>
+                    <p>We believe lifestyle items shouldn't fit generic molds. Our collection patterns offer relaxed structural boundaries, providing safety configurations for all body types.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: EDITORIAL LUXURY CAPABILITIES PRODUCT DISPLAY SECTIONS LAYER MAP -->
+        <section class="product-preview-section reveal-on-scroll" id="shop-section">
+            <div class="section-container">
+                <h2 class="center-title">The Launch Essentials</h2>
+                
+                <div class="product-grid">
+                    <!-- Item Grid 1: Socks -->
+                    <div class="product-card">
+                        <div class="product-img-wrapper">
+                            <span class="product-badge">Embroidered Core</span>
+                            <img src="https://images.unsplash.com/photo-1582966772680-860e372bb558?auto=format&fit=crop&q=80&w=1000" alt="Pansy Luxury Crew Socks">
+                        </div>
+                        <div class="product-meta">
+                            <div>
+                                <h3>"Walk Proud" Crew Socks</h3>
+                                <p class="price">$18.00</p>
+                            </div>
+                        </div>
+                        <button class="add-to-cart-trigger">Claim Comfort →</button>
+                    </div>
+
+                    <!-- Item Grid 2: Keychains -->
+                    <div class="product-card">
+                        <div class="product-img-wrapper">
+                            <span class="product-badge">Heritage Details</span>
+                            <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=1000" alt="Safe Space Key Tag Display">
+                        </div>
+                        <div class="product-meta">
+                            <div>
+                                <h3>"Safe Space" Motel Key Tag</h3>
+                                <p class="price">$12.00</p>
+                            </div>
+                        </div>
+                        <button class="add-to-cart-trigger">Carry Home With You →</button>
+                    </div>
+                </div>
+
+                <div class="center-action" style="text-align: center;">
+                    <a href="#" class="cta-btn secondary-cta">View Full Collection</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: EMOTIONAL ANCHOR SOCIAL RESPONSIBILITIES STRUCTURE LAYOUT LAYER MAP -->
+        <section class="impact-section reveal-on-scroll">
+            <div class="impact-container">
+                <div class="impact-content">
+                    <h2>We take care of our own.</h2>
+                    <p>True support isn't just a label; it's action. 5% of every single purchase directly funds local LGBTQ+ youth shelters and vital mental health initiatives across the country.</p>
+                    <a href="#" class="text-link">Explore Our Roots</a>
+                </div>
+                <div class="impact-visual">
+                    <div class="abstract-bloom"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER ARCHITECTURE END REGION -->
+    <footer>
+        <p>&copy; 2026 PANSY. Made with love, for the family.</p>
+    </footer>
+
+    <!-- INTERACTIVE SCRIPT ENGINE SCRIPTS CONTROLLER PROCESSING MAP -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            /* --- 1. THEME TOGGLE (DARK / LIGHT MODE ENGINE) --- */
+            const switcher = document.getElementById('theme-switcher-node');
+            
+            const savedTheme = localStorage.getItem('pansy-theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+
+            switcher.addEventListener('click', () => {
+                const activeTheme = document.documentElement.getAttribute('data-theme');
+                const targetTheme = activeTheme === 'dark' ? 'light' : 'dark';
+                
+                document.documentElement.setAttribute('data-theme', targetTheme);
+                localStorage.setItem('pansy-theme', targetTheme);
+            });
+
+            /* --- 2. RESPONSIVE NAVIGATION MOBILE TRIGGER CONTROLLER --- */
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mainNavigation = document.getElementById('main-navigation');
+
+            mobileMenuBtn.addEventListener('click', () => {
+                mainNavigation.classList.toggle('mobile-active');
+            });
+
+            document.addEventListener('click', (e) => {
+                if(!mobileMenuBtn.contains(e.target) && !mainNavigation.contains(e.target)) {
+                    mainNavigation.classList.remove('mobile-active');
+                }
+            });
+
+            /* --- 3. FLUID LERP SYSTEM MOUSE INTERACTIVE CURSOR ENGINE --- */
+            const cursor = document.querySelector('.custom-cursor');
+            let mouseX = 0, mouseY = 0;
+            let currentX = 0, currentY = 0;
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            const updateCursor = () => {
+                if(cursor) {
+                    currentX += (mouseX - currentX) * 0.14;
+                    currentY += (mouseY - currentY) * 0.14;
+                    cursor.style.left = currentX + 'px';
+                    cursor.style.top = currentY + 'px';
+                }
+                requestAnimationFrame(updateCursor);
+            };
+            updateCursor();
+
+            const interactables = document.querySelectorAll('a, button, .affirmation-card, .product-card, .add-to-cart-trigger, .theme-toggle-btn');
+            interactables.forEach(item => {
+                item.addEventListener('mouseenter', () => cursor?.classList.add('hovered'));
+                item.addEventListener('mouseleave', () => cursor?.classList.remove('hovered'));
+            });
+
+            /* --- 4. TWOWAY ONSCROLL REVEAL ARTIFACT ENGINE (FIRES EVERY TIME UPSCREEN OR DOWNSCREEN) --- */
+            const scrollReveals = document.querySelectorAll('.reveal-on-scroll');
+            
+            const scrollObserverOptions = {
+                root: null,
+                threshold: 0.15,
+                rootMargin: "0px 0px -20px 0px"
+            };
+
+            const scrollRevealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    } else {
+                        // Resets element layout positions seamlessly when scrolled completely out of current workspace layout viewport bounds
+                        entry.target.classList.remove('active');
+                    }
+                });
+            }, scrollObserverOptions);
+
+            scrollReveals.forEach(element => scrollRevealObserver.observe(element));
+
+            /* --- 5. VALUE SWAP AFFIRMATION VALUE CONTAINER MECHANICS --- */
+            const ethosCard = document.getElementById('ethos-card');
+            const ethosText = document.getElementById('ethos-text');
+            const ethosTag = document.getElementById('ethos-reveal-tag');
+            
+            const originalText = ethosText.innerText;
+            const affirmationText = "“You are beautifully made, entirely valid, and exactly where you are supposed to be. Welcome home.”";
+
+            ethosCard.addEventListener('mouseenter', () => {
+                ethosText.style.opacity = 0;
+                ethosText.style.transform = 'translateY(10px)';
+                setTimeout(() => {
+                    ethosText.innerText = affirmationText;
+                    ethosText.style.fontStyle = 'italic';
+                    ethosText.style.color = 'var(--accent-violet-dark)';
+                    ethosText.style.opacity = 1;
+                    ethosText.style.transform = 'translateY(0)';
+                    ethosTag.innerText = "Stitched with deep unconditional love";
+                    ethosTag.style.color = 'var(--accent-sage)';
+                }, 300);
+            });
+
+            ethosCard.addEventListener('mouseleave', () => {
+                ethosText.style.opacity = 0;
+                ethosText.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    ethosText.innerText = originalText;
+                    ethosText.style.fontStyle = 'normal';
+                    ethosText.style.color = 'var(--text-dark)';
+                    ethosText.style.opacity = 1;
+                    ethosText.style.transform = 'translateY(0)';
+                    ethosTag.innerText = "Move closer to unlock a message";
+                    ethosTag.style.color = 'var(--text-muted)';
+                }, 300);
+            });
+
+            /* --- 6. SHOPPING APP SIMULATION TRIGGERS --- */
+            const cartButtons = document.querySelectorAll('.add-to-cart-trigger');
+            const cartCountElement = document.querySelector('.cart-count');
+            let currentCount = 0;
+
+            cartButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentCount++;
+                    cartCountElement.innerText = currentCount;
+                    cartCountElement.style.transform = 'scale(1.4)';
+                    setTimeout(() => cartCountElement.style.transform = 'scale(1)', 300);
+                });
+            });
+
+            /* --- 7. IMMERSIVE THREE.JS HYBRID GRAPHICS ENGINE INJECTION ENVIRONMENT --- */
+            const canvas = document.getElementById('hero-3d-canvas');
+            const container = document.querySelector('.hero-canvas-container');
+
+            const scene = new THREE.Scene();
+            
+            const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 100);
+            camera.position.z = 12;
+
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            const lightAmbient = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(lightAmbient);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 10, 7);
+            scene.add(directionalLight);
+
+            // RADIAL PARTICLE MATRIX ARCHITECTURE GENERATOR
+            const particleCount = 100;
+            const particleGeometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 16;
+                positions[i+1] = (Math.random() - 0.5) * 16;
+                positions[i+2] = (Math.random() - 0.5) * 10;
+            }
+
+            particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            
+            const particleMaterial = new THREE.PointsMaterial({
+                color: 0xB39DDB,
+                size: 0.08,
+                transparent: true,
+                opacity: 0.35
+            });
+
+            const particleField = new THREE.Points(particleGeometry, particleMaterial);
+            scene.add(particleField);
+
+            // PROCEDURAL FLUID ORGANIC BLOOM GEOMETRY GENERATOR
+            const bloomCluster = new THREE.Group();
+            
+            const masterPetalMaterial = new THREE.MeshStandardMaterial({
+                color: 0x9575CD,
+                roughness: 0.65,
+                metalness: 0.05,
+                side: THREE.DoubleSide
+            });
+
+            for(let layer = 0; layer < 2; layer++) {
+                const petalScaleFactor = layer === 0 ? 1 : 0.75;
+                const layerCount = layer === 0 ? 5 : 4;
+                const depthOffset = layer === 0 ? 0 : 0.3;
+
+                for(let i = 0; i < layerCount; i++) {
+                    const petalGeo = new THREE.SphereGeometry(1.6 * petalScaleFactor, 32, 32, 0, Math.PI * 2, 0, Math.PI / 1.8);
+                    const petalMesh = new THREE.Mesh(petalGeo, masterPetalMaterial);
+                    
+                    const angle = (i / layerCount) * Math.PI * 2 + (layer * 0.5);
+                    petalMesh.position.x = Math.cos(angle) * (0.9 * petalScaleFactor);
+                    petalMesh.position.y = Math.sin(angle) * (0.9 * petalScaleFactor);
+                    petalMesh.position.z = depthOffset;
+                    
+                    petalMesh.rotation.z = angle + Math.PI / 2;
+                    petalMesh.rotation.x = 0.6; 
+                    
+                    petalMesh.scale.set(1, 0.55, 0.25);
+                    bloomCluster.add(petalMesh);
+                }
+            }
+
+            const coreGeo = new THREE.SphereGeometry(0.5, 32, 32);
+            const coreMat = new THREE.MeshStandardMaterial({ color: 0xFFD54F, roughness: 0.4 });
+            const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+            coreMesh.position.z = 0.4;
+            bloomCluster.add(coreMesh);
+
+            const evaluateClusterPosition = () => {
+                if (window.innerWidth > 1024) {
+                    bloomCluster.position.x = 2.5;
+                    bloomCluster.position.y = 0;
+                } else {
+                    bloomCluster.position.x = 0;
+                    bloomCluster.position.y = -1.5;
+                }
+            };
+            evaluateClusterPosition();
+            
+            scene.add(bloomCluster);
+
+            let trackMouseX = 0, trackMouseY = 0;
+            let targetRotationX = 0, targetRotationY = 0;
+
+            window.addEventListener('mousemove', (event) => {
+                trackMouseX = (event.clientX / window.innerWidth) - 0.5;
+                trackMouseY = (event.clientY / window.innerHeight) - 0.5;
+            });
+
+            const runtimeClock = new THREE.Clock();
+
+            const renderLoop = () => {
+                const elapsed = runtimeClock.getElapsedTime();
+
+                bloomCluster.rotation.y = elapsed * 0.12;
+                
+                particleField.rotation.y = elapsed * 0.03;
+                particleField.rotation.x = Math.sin(elapsed * 0.1) * 0.05;
+
+                targetRotationY = trackMouseX * 0.7;
+                targetRotationX = trackMouseY * 0.7;
+                bloomCluster.rotation.x += 0.04 * (targetRotationX - bloomCluster.rotation.x);
+                bloomCluster.rotation.z += 0.04 * (targetRotationY - bloomCluster.rotation.z);
+
+                const organicPulse = 1 + Math.sin(elapsed * 1.5) * 0.02;
+                bloomCluster.scale.set(organicPulse, organicPulse, organicPulse);
+
+                renderer.render(scene, camera);
+                requestAnimationFrame(renderLoop);
+            };
+            renderLoop();
+
+            window.addEventListener('resize', () => {
+                evaluateClusterPosition();
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        });
+    </script>
+</body>
+</html>
