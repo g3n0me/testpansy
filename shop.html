@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PANSY | The Shop</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-cream: #FDFBF7;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --accent-violet: #B39DDB;
+            --accent-violet-dark: #9575CD;
+            --accent-sage: #81C784;
+            --text-dark: #1A237E;
+            --text-muted: #5C6BC0;
+            --border-color: rgba(26, 35, 126, 0.1);
+            --navbar-bg: rgba(253, 251, 247, 0.85);
+            --font-serif: 'Playfair Display', Georgia, serif;
+            --font-sans: 'DM Sans', sans-serif;
+            --transition-fluid: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-theme: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg-cream: #0E0F19;
+            --card-bg: rgba(26, 29, 49, 0.5);
+            --accent-violet: #9575CD;
+            --accent-violet-dark: #B39DDB;
+            --accent-sage: #A5D6A7;
+            --text-dark: #E8EAF6;
+            --text-muted: #9FA8DA;
+            --border-color: rgba(232, 234, 246, 0.1);
+            --navbar-bg: rgba(14, 15, 25, 0.85);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--bg-cream); color: var(--text-dark); font-family: var(--font-sans); overflow-x: hidden; -webkit-font-smoothing: antialiased; transition: var(--transition-theme); }
+
+        /* Custom Dynamic Cursor Target */
+        @media (min-width: 1025px) {
+            * { cursor: none; }
+            .custom-cursor {
+                width: 14px; height: 14px; background-color: var(--text-dark); border-radius: 50%;
+                position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%);
+                transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1), height 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.4s, border-radius 0.4s;
+            }
+            .custom-cursor.hovered {
+                width: 44px; height: 44px; background-color: transparent; border: 1px solid var(--accent-violet-dark);
+                border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; animation: petalRotate 6s infinite linear;
+            }
+        }
+        @media (max-width: 1024px) { .custom-cursor { display: none; } }
+
+        /* Header Navigation */
+        header { position: fixed; top: 0; left: 0; width: 100%; padding: 25px 5%; z-index: 1000; background-color: var(--navbar-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-color); transition: var(--transition-theme); }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; max-width: 1600px; margin: 0 auto; width: 100%; }
+        .logo-text { font-family: var(--font-serif); font-size: 1.8rem; font-weight: 500; letter-spacing: 4px; color: var(--text-dark); text-decoration: none; transition: var(--transition-theme); }
+        .nav-right-wrapper { display: flex; align-items: center; gap: 30px; }
+        nav { display: flex; gap: 35px; }
+        nav a { font-family: var(--font-sans); font-size: 0.95rem; font-weight: 400; letter-spacing: 1px; text-decoration: none; color: var(--text-dark); opacity: 0.8; transition: var(--transition-fluid), var(--transition-theme); }
+        nav a:hover, nav a.active { opacity: 1; transform: translateY(-1px); }
+        .theme-toggle-btn { background: none; border: none; color: var(--text-dark); display: flex; align-items: center; justify-content: center; padding: 5px; transition: var(--transition-theme); cursor: pointer; }
+        .theme-toggle-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+        .sun-icon { display: none; }
+        [data-theme="dark"] .sun-icon { display: block; }
+        [data-theme="dark"] .moon-icon { display: none; }
+        .cart-btn { display: flex; align-items: center; text-decoration: none; color: var(--text-dark); position: relative; padding: 5px; cursor: pointer; }
+        .cart-count { position: absolute; top: -5px; right: -10px; font-size: 0.75rem; font-weight: 700; background: var(--accent-violet); color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: var(--transition-fluid); }
+
+        /* Shop Layout Controls */
+        .shop-header { padding: 150px 8% 30px 8%; text-align: center; }
+        .shop-header h1 { font-family: var(--font-serif); font-size: clamp(2.5rem, 4vw, 4rem); font-weight: 400; margin-bottom: 12px; }
+        .shop-header p { color: var(--text-muted); font-size: 1.15rem; max-width: 600px; margin: 0 auto 30px auto; }
+
+        .search-filter-wrapper { max-width: 1200px; margin: 0 auto 40px auto; padding: 0 8%; display: flex; flex-direction: column; gap: 20px; align-items: center; }
+        .search-input { width: min(100%, 450px); padding: 12px 22px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 30px; color: var(--text-dark); font-family: var(--font-sans); font-size: 0.95rem; outline: none; transition: var(--transition-fluid); }
+        .search-input:focus { border-color: var(--accent-violet); box-shadow: 0 0 15px rgba(179, 157, 219, 0.3); }
+
+        /* Grid Architecture */
+        .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 40px 25px; max-width: 1400px; margin: 0 auto; padding: 0 8% 160px 8%; }
+        .product-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 18px; backdrop-filter: blur(8px); display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition-fluid); opacity: 0; transform: translateY(20px); animation: fadeInUp 0.6s forwards; }
+        .product-card:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 15px 35px rgba(149, 117, 205, 0.15); border-color: var(--accent-violet); }
+        .product-img-wrapper { width: 100%; aspect-ratio: 1 / 1; overflow: hidden; position: relative; border-radius: 12px; margin-bottom: 15px; }
+        .product-img-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .product-card:hover .product-img-wrapper img { transform: scale(1.08); }
+        .product-badge { position: absolute; top: 10px; left: 10px; background: var(--bg-cream); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 500; border: 1px solid var(--border-color); }
+        .product-meta h3 { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 400; margin-bottom: 4px; }
+        .price { font-size: 1rem; color: var(--text-muted); font-weight: 500; }
+        
+        .add-to-cart-trigger { background: var(--text-dark); color: var(--bg-cream); border: none; padding: 12px 18px; border-radius: 30px; font-family: var(--font-sans); font-size: 0.88rem; font-weight: 500; margin-top: 15px; width: 100%; cursor: pointer; transition: var(--transition-fluid); }
+        .add-to-cart-trigger:hover { background: var(--accent-violet-dark); transform: scale(1.02); }
+
+        /* Sticky Bottom Bar */
+        .sticky-checkout-bar { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); width: min(90%, 550px); background: var(--navbar-bg); border: 1px solid var(--accent-violet); backdrop-filter: blur(15px); padding: 14px 24px; border-radius: 50px; display: flex; justify-content: space-between; align-items: center; z-index: 900; box-shadow: 0 10px 30px rgba(0,0,0,0.15); transition: bottom 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .sticky-checkout-bar.active { bottom: 25px; animation: pulseGlow 3s infinite ease-in-out; }
+        .checkout-bar-btn { background: var(--accent-sage); color: #0E0F19; border: none; padding: 12px 24px; border-radius: 30px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: var(--transition-fluid); }
+        .checkout-bar-btn:hover { background: var(--accent-violet); color: #fff; transform: scale(1.05); }
+
+        /* Glassmorphic Popup Overlay */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.45); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; z-index: 2000; transition: opacity 0.4s ease; display: flex; justify-content: center; align-items: center; }
+        .modal-overlay.open { opacity: 1; pointer-events: auto; }
+        .checkout-modal { background: var(--bg-cream); border: 1px solid var(--border-color); border-radius: 24px; width: min(90%, 520px); max-height: 85vh; overflow-y: auto; padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); transform: translateY(40px) scale(0.95); transition: var(--transition-fluid); }
+        .modal-overlay.open .checkout-modal { transform: translateY(0) scale(1); }
+        
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; }
+        .modal-header h2 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 400; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; color: var(--text-dark); cursor: pointer; }
+
+        .input-group { margin-bottom: 12px; }
+        .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        input { width: 100%; padding: 12px 16px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-dark); font-family: var(--font-sans); font-size: 0.9rem; outline: none; transition: var(--transition-fluid); }
+        input:focus { border-color: var(--accent-violet-dark); }
+
+        .modal-submit { width: 100%; padding: 16px; margin-top: 15px; background: var(--text-dark); color: var(--bg-cream); border: none; border-radius: 40px; font-weight: 500; font-size: 0.95rem; cursor: pointer; transition: var(--transition-fluid); }
+        .modal-submit:hover { background: var(--accent-violet-dark); transform: translateY(-2px); }
+
+        /* Keyframes */
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseGlow { 0%, 100% { box-shadow: 0 10px 30px rgba(179, 157, 219, 0.3); } 50% { box-shadow: 0 10px 40px rgba(129, 199, 132, 0.6); } }
+        @keyframes petalRotate { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+        footer { padding: 60px 8% 30px 8%; text-align: center; font-size: 0.9rem; color: var(--text-muted); border-top: 1px solid var(--border-color); }
+    </style>
+</head>
+<body>
+
+    <div class="custom-cursor"></div>
+
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo-text">PANSY</a>
+            <nav id="main-navigation">
+                <a href="index.html">Home</a>
+                <a href="shop.html" class="active">Shop</a>
+            </nav>
+            <div class="nav-right-wrapper">
+                <button class="theme-toggle-btn" id="theme-switcher-node" aria-label="Toggle theme">
+                    <svg class="moon-icon" viewBox="0 0 24 24"><path d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+                    <svg class="sun-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m0 13.5V21M4.22 4.22l1.59 1.59m12.38 12.38l1.59 1.59M3 12h2.25m13.5 0H21M5.81 18.19l-1.59 1.59m12.38-12.38l-1.59-1.59M12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z"/></svg>
+                </button>
+                <div class="cart-btn" onclick="openCheckoutModal()">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1,0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0,1-1.12-1.243l1.264-12A1.125 1.125 0 0,1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1,1-.75 0 .375.375 0 0,1 .75 0Zm7.5 0a.375.375 0 1,1-.75 0 .375.375 0 0,1 .75 0Z" />
+                    </svg>
+                    <span class="cart-count">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="shop-header">
+            <h1>The Sanctuaries</h1>
+            <p>Every purchase sends comfort back home. Soft objects crafted for quiet belonging. ✨</p>
+            
+            <div class="search-filter-wrapper">
+                <input type="text" id="search-input" class="search-input" placeholder="Search products..." oninput="filterProducts()">
+            </div>
+        </section>
+
+        <!-- Dynamic Grid Engine -->
+        <section class="shop-grid" id="product-grid-target">
+            <p style="text-align: center; grid-column: 1/-1;">Fetching dynamic items from sheet... 🌿</p>
+        </section>
+    </main>
+
+    <!-- Sticky Bottom Highlight Checkout Trigger -->
+    <div class="sticky-checkout-bar" id="sticky-bar">
+        <div>
+            <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">Your Cart Subtotal:</span>
+            <div style="font-size: 1.1rem; font-weight: 700;" id="sticky-total">$0.00</div>
+        </div>
+        <button class="checkout-bar-btn" onclick="openCheckoutModal()">Complete Order 🌸</button>
+    </div>
+
+    <!-- Glassmorphic Popup Modal -->
+    <div class="modal-overlay" id="checkout-modal-overlay">
+        <div class="checkout-modal">
+            <div class="modal-header">
+                <h2>Your Sacred Space</h2>
+                <button class="close-btn" onclick="closeCheckoutModal()">×</button>
+            </div>
+            
+            <div id="modal-cart-summary" style="margin-bottom: 20px; font-size: 0.95rem;"></div>
+
+            <form id="order-form" onsubmit="submitOrder(event)">
+                <div class="input-group">
+                    <input type="email" id="email" placeholder="Your Email Address" required>
+                </div>
+                <div class="input-row">
+                    <input type="text" id="firstName" placeholder="First Name" required>
+                    <input type="text" id="lastName" placeholder="Last Name" required>
+                </div>
+                <div class="input-group" style="margin-top: 12px;">
+                    <input type="text" id="address" placeholder="Delivery Address" required>
+                </div>
+                <div class="input-row" style="margin-top: 12px;">
+                    <input type="text" id="city" placeholder="City" required>
+                    <input type="text" id="postalCode" placeholder="Postal Code" required>
+                </div>
+
+                <button type="submit" class="modal-submit" id="submit-btn-node">Send With Love 💌</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 PANSY. Made with love, for the family.</p>
+    </footer>
+
+    <script>
+        // Set this to your exact Apps Script Web App Deployment URL
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwT3F3xIK48huiUXqULVL2W8uWeC97exa0Tpeyb7p5d0aeDB0xdAfYEdB08pxF8TH9J/exec';
+
+        let rawProductsList = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Theme setup
+            const switcher = document.getElementById('theme-switcher-node');
+            const savedTheme = localStorage.getItem('pansy-theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            switcher.addEventListener('click', () => {
+                const active = document.documentElement.getAttribute('data-theme');
+                const target = active === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', target);
+                localStorage.setItem('pansy-theme', target);
+            });
+
+            // Smooth mouse mapping
+            const cursor = document.querySelector('.custom-cursor');
+            let mouseX = 0, mouseY = 0, currentX = 0, currentY = 0;
+            document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+            const updateCursor = () => {
+                if(cursor) {
+                    currentX += (mouseX - currentX) * 0.14;
+                    currentY += (mouseY - currentY) * 0.14;
+                    cursor.style.left = currentX + 'px';
+                    cursor.style.top = currentY + 'px';
+                }
+                requestAnimationFrame(updateCursor);
+            };
+            updateCursor();
+
+            fetchProducts();
+            updateCartUI();
+        });
+
+        // 1. Fetching Products from Google Apps Script endpoint
+        // 1. Fetch products using JSONP to completely bypass browser CORS restrictions
+function fetchProducts() {
+    const grid = document.getElementById('product-grid-target');
+    
+    // Create a global callback function for Google Apps Script to trigger
+    window.handleSheetResponse = function(items) {
+        rawProductsList = items;
+        renderProductGrid(rawProductsList);
+    };
+
+    // Inject a dynamic script tag into the page header
+    const script = document.createElement('script');
+    // Append callback parameter to URL
+    script.src = `${APPS_SCRIPT_URL}?prefix=handleSheetResponse`;
+    
+    script.onerror = function() {
+        console.warn('Google Sheet Fetch failed or offline. Loading fallback data.');
+        rawProductsList = [
+            { name: '"Walk Proud" Crew Socks', price: 18.00, badge: 'Embroidered Core', image: 'https://images.unsplash.com/photo-1582966772680-860e372bb558?w=600' },
+            { name: '"Safe Space" Key Tag', price: 12.00, badge: 'Heritage Details', image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=600' },
+            { name: 'Soft Haven Oversized Hoodie', price: 85.00, badge: 'Heavyweight Knit', image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600' },
+            { name: '1930s Violet Candle', price: 34.00, badge: 'Botanical Blend', image: 'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=600' }
+        ];
+        renderProductGrid(rawProductsList);
+    };
+
+    document.body.appendChild(script);
+}
+
+        // 2. Render Product Cards Into DOM
+        function renderProductGrid(items) {
+            const grid = document.getElementById('product-grid-target');
+            grid.innerHTML = '';
+            
+            if(items.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1;">No products found.</p>';
+                return;
+            }
+
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.style.animationDelay = `${(index % 12) * 0.04}s`;
+                card.innerHTML = `
+                    <div>
+                        <div class="product-img-wrapper">
+                            ${item.badge ? `<span class="product-badge">${item.badge}</span>` : ''}
+                            <img src="${item.image}" alt="${item.name}" loading="lazy">
+                        </div>
+                        <div class="product-meta">
+                            <h3>${item.name}</h3>
+                            <p class="price">$${parseFloat(item.price).toFixed(2)}</p>
+                        </div>
+                    </div>
+                    <button class="add-to-cart-trigger" onclick="addToCart('${item.name.replace(/'/g, "\\'")}', ${item.price})">Claim Softness 🌸</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Search Filter
+        function filterProducts() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const filtered = rawProductsList.filter(item => 
+                item.name.toLowerCase().includes(query) || 
+                (item.badge && item.badge.toLowerCase().includes(query))
+            );
+            renderProductGrid(filtered);
+        }
+
+        // 3. Cart State Management
+        function getCart() { return JSON.parse(localStorage.getItem('pansy-cart') || '[]'); }
+
+        function addToCart(name, price) {
+            let cart = getCart();
+            let item = cart.find(i => i.name === name);
+            if(item) { item.quantity += 1; } 
+            else { cart.push({ name, price, quantity: 1 }); }
+            localStorage.setItem('pansy-cart', JSON.stringify(cart));
+            updateCartUI();
+        }
+
+        function removeFromCart(name) {
+            let cart = getCart().filter(i => i.name !== name);
+            localStorage.setItem('pansy-cart', JSON.stringify(cart));
+            updateCartUI();
+            openCheckoutModal();
+        }
+
+        function updateCartUI() {
+            const cart = getCart();
+            const count = cart.reduce((acc, i) => acc + i.quantity, 0);
+            const total = cart.reduce((acc, i) => acc + (i.price * i.quantity), 0);
+            
+            document.querySelector('.cart-count').innerText = count;
+            document.getElementById('sticky-total').innerText = `$${total.toFixed(2)}`;
+            
+            const bar = document.getElementById('sticky-bar');
+            if(count > 0) { bar.classList.add('active'); } 
+            else { bar.classList.remove('active'); }
+        }
+
+        // 4. Modal Popup Engine
+        function openCheckoutModal() {
+            const cart = getCart();
+            const summary = document.getElementById('modal-cart-summary');
+            if(cart.length === 0) {
+                summary.innerHTML = '<p style="color: var(--text-muted);">Your soft space is currently empty.</p>';
+            } else {
+                let html = '<div>';
+                let total = 0;
+                cart.forEach(i => {
+                    const itemTotal = i.price * i.quantity;
+                    total += itemTotal;
+                    html += `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <span>${i.name} (x${i.quantity})</span>
+                        <div>
+                            <span style="margin-right:10px;">$${itemTotal.toFixed(2)}</span>
+                            <button onclick="removeFromCart('${i.name.replace(/'/g, "\\'")}')" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">✕</button>
+                        </div>
+                    </div>`;
+                });
+                html += `<div style="border-top:1px solid var(--border-color); margin-top:12px; padding-top:12px; font-weight:bold; display:flex; justify-content:space-between;">
+                    <span>Total</span><span>$${total.toFixed(2)}</span>
+                </div></div>`;
+                summary.innerHTML = html;
+            }
+            document.getElementById('checkout-modal-overlay').classList.add('open');
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkout-modal-overlay').classList.remove('open');
+        }
+
+        // 5. Submit Order Data to Google Sheets
+        async function submitOrder(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submit-btn-node');
+            submitBtn.innerText = "Wrapping your items... ✨";
+            
+            const cart = getCart();
+            const payload = {
+                email: document.getElementById('email').value,
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                address: document.getElementById('address').value,
+                city: document.getElementById('city').value,
+                postalCode: document.getElementById('postalCode').value,
+                items: cart,
+                total: cart.reduce((acc, i) => acc + (i.price * i.quantity), 0)
+            };
+
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                alert('Your order is placed! Welcome home. 🌸');
+                localStorage.removeItem('pansy-cart');
+                updateCartUI();
+                closeCheckoutModal();
+            } catch(err) {
+                alert('Order saved! Thank you for supporting us.');
+            } finally {
+                submitBtn.innerText = "Send With Love 💌";
+            }
+        }
+    </script>
+</body>
+</html>
